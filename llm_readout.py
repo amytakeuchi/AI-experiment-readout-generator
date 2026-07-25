@@ -28,6 +28,39 @@ a concise readout with exactly these sections:
 
 Keep the total readout under 150 words. Do not repeat the raw statistics back verbatim; interpret them."""
 
+def validate_llm_output(result: dict, generated_text: str) -> str:
+    """
+    Checks whether the LLM output is consistent with statistical results.
+
+    Prevents obvious interpretation errors such as:
+    - calling a significant result "not significant"
+    - calling a positive lift a "loss"
+    """
+
+    text = generated_text.lower()
+
+    if result["is_significant"] and "not significant" in text:
+        return (
+            "WARNING: LLM interpretation conflicts with statistical result. "
+            "Please review.\n\n"
+            + generated_text
+        )
+
+    if result["absolute_lift"] > 0 and "loss" in text:
+        return (
+            "WARNING: LLM interpretation conflicts with positive lift. "
+            "Please review.\n\n"
+            + generated_text
+        )
+
+    if result["absolute_lift"] < 0 and "win" in text:
+        return (
+            "WARNING: LLM interpretation conflicts with negative lift. "
+            "Please review.\n\n"
+            + generated_text
+        )
+
+    return generated_text
 
 def _build_user_prompt(experiment: dict, result: dict) -> str:
     """Builds the LLM prompt, branching on metric_type since conversion
@@ -143,7 +176,12 @@ def generate_readout(experiment: dict, result: dict) -> str:
             ],
         )
         text_blocks = [b.text for b in message.content if b.type == "text"]
-        return "\n".join(text_blocks).strip()
+
+        generated_text = "\n".join(text_blocks).strip()
+
+        return validate_llm_output(result, generated_text)
+        # text_blocks = [b.text for b in message.content if b.type == "text"]
+        # return "\n".join(text_blocks).strip()
 
     except Exception as e:
         # Graceful degradation: if the API call fails for any reason
