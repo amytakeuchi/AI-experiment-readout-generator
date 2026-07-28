@@ -22,21 +22,64 @@ Built to demonstrate the intersection of three skills:
 ```
 experiment-readout-generator/
     |
-    ├── generate_experiments.py   -> mock experiment data: both conversion metrics (clicks,
-                              opens, retention) and continuous metrics (order value,
-                              session duration) — stand-in for a SQL pull from a warehouse
-    |
-    ├── stats_engine.py           -> two-proportion z-test for conversion metrics,
-                              Welch's t-test for continuous metrics
-    |
-    ├── llm_readout.py            -> sends stats to Claude, gets back a plain-English readout
-                              (falls back to a template if no API key is set, so it
-                              always runs end-to-end)
-    |
-    ├── main.py                   -> routes each experiment to the correct test based on its
-                              metric_type, then compiles a Markdown report
-    |
-    ├── sample_output.md          -> example output from a full run
+├── generate_experiments.py
+|
+|       Generates mock experiment data:
+|       - conversion metrics
+|       - continuous metrics
+|
+|       Production equivalent:
+|       SQL / warehouse pipeline
+|
+↓
+
+├── stats_engine.py
+|
+|       Performs statistical analysis:
+|
+|       Conversion metrics:
+|       - Two-proportion z-test
+|
+|       Continuous metrics:
+|       - Welch's t-test
+|
+↓
+
+├── validation_layer.py
+|
+|       Validates analytical outputs before
+|       sending results to the LLM.
+|
+|       Checks:
+|       - required fields exist
+|       - statistical results are consistent
+|       - recommendation constraints
+|       - prevents unsupported conclusions
+|
+↓
+
+├── llm_readout.py
+|
+|       Uses Claude API to generate:
+|       - experiment summary
+|       - business interpretation
+|       - recommendation
+|       - caveats
+|
+↓
+
+├── main.py
+|
+|       Pipeline orchestration:
+|       - load experiment
+|       - select statistical method
+|       - validate outputs
+|       - generate AI summary
+|       - compile report
+|
+↓
+
+└── sample_output.md
 ```
 
 **Data flow:** mock experiment data → statistical engine (test selected by metric type) → LLM prompt → formatted readout → compiled report
