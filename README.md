@@ -45,19 +45,6 @@ experiment-readout-generator/
 |
 ↓
 
-├── validation_layer.py
-|
-|       Validates analytical outputs before
-|       sending results to the LLM.
-|
-|       Checks:
-|       - required fields exist
-|       - statistical results are consistent
-|       - recommendation constraints
-|       - prevents unsupported conclusions
-|
-↓
-
 ├── llm_readout.py
 |
 |       Uses Claude API to generate:
@@ -74,6 +61,11 @@ experiment-readout-generator/
 |       - load experiment
 |       - select statistical method
 |       - validate outputs
+|        Checks:
+|          - required fields exist
+|          - statistical results are consistent
+|          - recommendation constraints
+|          - prevents unsupported conclusions
 |       - generate AI summary
 |       - compile report
 |
