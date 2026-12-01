@@ -20,58 +20,12 @@ Built to demonstrate the intersection of three skills:
 ## Architecture
 
 ```
-experiment-readout-generator/
-    |
-├── generate_experiments.py
-|
-|       Generates mock experiment data:
-|       - conversion metrics
-|       - continuous metrics
-|
-|       Production equivalent:
-|       SQL / warehouse pipeline
-|
-↓
-
-├── stats_engine.py
-|
-|       Performs statistical analysis:
-|
-|       Conversion metrics:
-|       - Two-proportion z-test
-|
-|       Continuous metrics:
-|       - Welch's t-test
-|
-↓
-
-├── llm_readout.py
-|
-|       Uses Claude API to generate:
-|       - experiment summary
-|       - business interpretation
-|       - recommendation
-|       - caveats
-|
-↓
-
-├── main.py
-|
-|       Pipeline orchestration:
-|       - load experiment
-|       - select statistical method
-|       - validate outputs
-|        Checks:
-|          - required fields exist
-|          - statistical results are consistent
-|          - recommendation constraints
-|          - prevents unsupported conclusions
-|       - generate AI summary
-|       - compile report
-|
-↓
-
-└── sample_output.md
+ experiment-readout-generator/
+├── generate_experiments.py — mock experiment data (conversion + continuous)
+├── stats_engine.py — two-proportion z-test / Welch's t-test
+├── llm_readout.py — Claude readout + validation check
+├── main.py — orchestration: load → test → validate → generate → compile
+└── sample_output.md — example report
 ```
 
 **Data flow:** mock experiment data → statistical engine (test selected by metric type) → LLM prompt → formatted readout → compiled report
